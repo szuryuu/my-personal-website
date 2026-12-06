@@ -53,7 +53,9 @@
   const conceal = (element) => {
     if (element !== revealedBy) return;
     revealedBy = undefined;
-    skills?.classList.remove("is-revealing", "profile-active", "project-active");
+    // Only fade out: which content the visual shows (project flow or image) stays as it was until the next reveal sets it,
+    // so a project's fade-out does not flash the profile image behind its flow.
+    skills?.classList.remove("is-revealing");
     if (visual) visual.style.clipPath = bloomOrigin;
   };
 
