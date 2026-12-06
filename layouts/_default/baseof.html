@@ -12,5 +12,6 @@
   <body>
     {{ block "main" . }}{{ end }}
     {{ with resources.Get "js/site.js" }}{{ $script := . | minify | fingerprint }}<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>{{ end }}
+    {{ if .IsHome }}{{ with resources.Get "js/instrument.js" }}{{ $script := . | minify | fingerprint }}<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>{{ end }}{{ end }}
   </body>
 </html>

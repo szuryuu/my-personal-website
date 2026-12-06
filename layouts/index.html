@@ -1,10 +1,15 @@
 {{ define "main" }}
 {{ $portfolio := site.Data.portfolio }}
+<svg class="guide-marks" aria-hidden="true"></svg>
+<span class="guide-label" aria-hidden="true"></span>
+<svg class="link-marks" aria-hidden="true"></svg>
+<svg class="select-marks" aria-hidden="true"></svg>
+<div class="crosshair" aria-hidden="true"><i class="crosshair-v"></i><i class="crosshair-h"></i></div>
 <div class="root" data-home>
   <div class="col-sticky">
     <div class="col-sticky-top">
       <section class="section identity">
-        <div class="name-line" data-reveal="profile">
+        <div class="name-line" data-reveal="profile" data-reveal-on-text>
           <span class="tag">C.</span>
           <span class="mono">{{ now.Year }}</span>
           <span class="mono">Shafwan Ilham Dzaky</span>
@@ -41,6 +46,7 @@
     <div class="col-sticky-bottom">
       <section class="section socials"><span class="tag">S.</span><div class="socials-links"><a href="https://github.com/szuryuu" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/szuryuu/my-personal-website" target="_blank" rel="noopener">Repository</a><a href="https://linkedin.com/in/shafwan-ilham-dzaky" target="_blank" rel="noopener">LinkedIn</a></div></section>
       <section class="section email"><span class="tag">E.</span><a href="mailto:ilhamdzaky@gmail.com">ilhamdzaky@gmail.com</a></section>
+      <section class="section sound"><span class="tag">A.</span><button class="sound-toggle" type="button" aria-pressed="true">Sound on</button></section>
     </div>
   </div>
 

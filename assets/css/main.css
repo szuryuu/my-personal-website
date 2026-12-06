@@ -147,3 +147,44 @@ a { color: inherit; }
   .credentials-page { padding: 48px 16px; }
   .certification-item { gap: 14px; }
 }
+/* Crosshair: two hairlines edge to edge through the pointer, leaving a gap around it. JS only sets --x and --y. */
+.crosshair { --x: -1000px; --y: -1000px; --gap: 6px; --line: rgb(90 90 90 / .18); position: fixed; inset: 0; z-index: 1000; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 160ms ease; }
+.crosshair.is-active { opacity: 1; }
+.crosshair i { position: absolute; top: 0; left: 0; }
+.crosshair-v { bottom: 0; width: 1px; translate: var(--x) 0; background: linear-gradient(to bottom, var(--line) calc(var(--y) - var(--gap)), transparent 0 calc(var(--y) + var(--gap)), var(--line) 0); }
+.crosshair-h { right: 0; height: 1px; translate: 0 var(--y); background: linear-gradient(to right, var(--line) calc(var(--x) - var(--gap)), transparent 0 calc(var(--x) + var(--gap)), var(--line) 0); }
+@media (hover: none), (pointer: coarse) { .crosshair { display: none; } }
+/* Hover selection: words of a hoverable title get selected one by one, framed like a selection being made. */
+::highlight(hover-select) { background-color: #000; color: #fff; }
+.select-marks { position: fixed; inset: 0; z-index: 999; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.select-marks path { fill: none; stroke: #000; stroke-width: 1px; }
+.select-marks .contour { stroke-opacity: .25; }
+.select-marks .ends { stroke: #000; }
+.select-marks .caret { animation: caret-blink 1s steps(1) infinite; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+@media (hover: none), (pointer: coarse) { .select-marks { display: none; } }
+/* Skill links: hover a skill and hairlines run from it to every place the work list mentions it, like attention links in Spaceship. */
+::highlight(link-source) { background-color: #000; color: #fff; }
+::highlight(link-target) { text-decoration: underline 1.5px #000; text-underline-offset: 3px; color: #000; }
+.link-marks { position: fixed; inset: 0; z-index: 998; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.link-marks .link { fill: none; stroke: #000; stroke-opacity: .32; stroke-width: 1px; }
+.link-marks.is-new .link { stroke-dasharray: 1; stroke-dashoffset: 1; animation: link-draw 320ms cubic-bezier(.2,.8,.2,1) forwards; }
+.link-marks .frame { fill: none; stroke: #000; stroke-width: 1px; }
+.link-marks .caret { animation: caret-blink 1s steps(1) infinite; }
+.link-marks .count { font: 12px "Roboto Mono", monospace; letter-spacing: .3px; fill: #000; paint-order: stroke; stroke: #f6f6f6; stroke-width: 4px; }
+@keyframes link-draw { to { stroke-dashoffset: 0; } }
+@media (hover: none), (pointer: coarse) { .link-marks { display: none; } }
+@media (prefers-reduced-motion: reduce) { .link-marks.is-new .link { animation: none; stroke-dasharray: none; } }
+/* Guide: brackets on what can be used near the pointer, a dashed tether to the nearest from empty space, and a label saying what it does. */
+.guide-marks { position: fixed; inset: 0; z-index: 997; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.guide-marks path { fill: none; stroke: #000; stroke-width: 1px; }
+.guide-marks .tether { stroke-dasharray: 3 3; }
+.guide-label { position: fixed; top: 0; left: 0; z-index: 1001; padding: 0 4px; background: #f6f6f6; color: #6f6f5e; font: 11px/14px "Roboto Mono", monospace; letter-spacing: .3px; white-space: nowrap; pointer-events: none; }
+.guide-label b { font-weight: 400; color: #000; }
+.guide-label:empty { display: none; }
+@media (hover: none), (pointer: coarse) { .guide-marks, .guide-label { display: none; } }
+/* Sound toggle, styled like the email link beside it. */
+.sound { display: flex; align-items: baseline; font-size: var(--text-meta); letter-spacing: var(--tracking-meta); }
+.sound .tag { margin-right: 10px; }
+.sound-toggle { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; letter-spacing: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sound-toggle[aria-pressed="false"] { color: var(--muted); }
