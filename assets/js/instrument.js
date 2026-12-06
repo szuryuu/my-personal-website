@@ -5,7 +5,7 @@
  */
 window.siteSound = (() => {
   const STORAGE_KEY = "site-sound";
-  const MASTER_VOLUME = 0.6;
+  const MASTER_VOLUME = 0.7;
   const MAX_VOICES = 32;
   const PAN_WIDTH = 0.8;
   const SILENCE = 1e-4;
@@ -15,6 +15,10 @@ window.siteSound = (() => {
   let isOn = read() !== "off";
   let graph;
   let voices = 0;
+  /** Set from a click or key press until the audio context resumes, so the sound that gesture triggers is not lost. */
+  let isUnlocking = false;
+  /** The link or button the pointer went down on, so lifting it there sounds the release. */
+  let pressed;
   const toggle = document.querySelector(".sound-toggle");
 
   for (const type of ["pointerdown", "keydown"]) addEventListener(type, unlock, { capture: true });
@@ -22,22 +26,33 @@ window.siteSound = (() => {
     if (event.pointerType === "touch" && !isOn) return;
     const target = event.target instanceof Element ? event.target.closest("a[href], button") : null;
     if (!target || target === toggle) return;
+    pressed = target;
     if (target.matches("[data-tab]")) tab(event.clientX);
     else press(event.clientX);
+  });
+  addEventListener("pointerup", (event) => {
+    const target = event.target instanceof Element ? event.target.closest("a[href], button") : null;
+    if (pressed && target === pressed) release(event.clientX);
+    pressed = undefined;
   });
   toggle?.addEventListener("click", (event) => setOn(!isOn, event.clientX));
   render();
 
   return { near, word, links, isOn: () => isOn };
 
-  /** A press on a link or button: a two-step latch. */
+  /** A press on a link or button: a two-step latch, rising. Levels as Spaceship's knob grab. */
   function press(x) {
-    play(x, [click(2200, 0.3), click(3200, 0.22, 0.012)]);
+    play(x, [click(2200, 0.35), click(3200, 0.25, 0.012)]);
+  }
+
+  /** Lifting off the same link or button: the latch falling back, as Spaceship's knob release. */
+  function release(x) {
+    play(x, [click(3200, 0.25), click(2200, 0.3, 0.012)]);
   }
 
   /** Switching tabs: the latch, then a soft tone. */
   function tab(x) {
-    play(x, [click(2200, 0.3), click(3200, 0.22, 0.012), { f: note(7), decay: 0.12, gain: 0.05, wet: 0.2, delay: 0.02 }]);
+    play(x, [click(2200, 0.35), click(3200, 0.25, 0.012), { f: note(7), decay: 0.12, gain: 0.05, wet: 0.2, delay: 0.02 }]);
   }
 
   /** The guide finds a new nearest target: a faint airy tick. */
@@ -79,12 +94,16 @@ window.siteSound = (() => {
   function unlock() {
     if (!isOn || typeof AudioContext === "undefined") return;
     graph ??= createGraph();
-    if (graph.context.state !== "running") graph.context.resume();
+    if (graph.context.state === "running") return;
+    isUnlocking = true;
+    graph.context.resume().finally(() => {
+      isUnlocking = false;
+    });
   }
 
   /** Sound is feedback, never control: a failure is logged and the interaction carries on. */
   function play(x, list) {
-    if (!isOn || !graph || graph.context.state !== "running") return;
+    if (!isOn || !graph || (graph.context.state !== "running" && !isUnlocking)) return;
     const pan = Math.max(-1, Math.min(1, (x / innerWidth) * 2 - 1)) * PAN_WIDTH;
     for (const voice of list) {
       if (voices >= MAX_VOICES) return;
