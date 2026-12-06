@@ -25,34 +25,81 @@
   const projectFlow = visual?.querySelector(".project-flow");
   const defaultVisualImage = visualImage?.getAttribute("src");
   const bloomOrigin = `polygon(${Array.from({ length: 18 }, () => "50% 50%").join(", ")})`;
+  // The element whose image is showing: a late leave from another element must not hide it.
+  let revealedBy;
+  const reveal = (element) => {
+    if (!skills || !visual) return;
+    revealedBy = element;
+    const points = Array.from({ length: 18 }, (_, index) => {
+      const angle = index / 18 * Math.PI * 2;
+      const radius = 112 + (Math.random() - .5) * 20;
+      return `${50 + Math.cos(angle) * radius}% ${50 + Math.sin(angle) * radius}%`;
+    });
+    visual.classList.add("is-resetting");
+    visual.style.clipPath = bloomOrigin;
+    void visual.offsetWidth;
+    if (visualImage) {
+      visualImage.src = element.dataset.preview || defaultVisualImage;
+      visualImage.alt = element.dataset.previewAlt || "Shafwan Ilham Dzaky";
+    }
+    const flow = element.dataset.flow?.split("|");
+    if (flow) projectFlow?.querySelectorAll("span").forEach((node, index) => { node.textContent = flow[index] || ""; });
+    skills.classList.add("is-revealing");
+    skills.classList.toggle("project-active", Boolean(flow));
+    visual.classList.remove("is-resetting");
+    visual.style.clipPath = `polygon(${points.join(", ")})`;
+    skills.classList.toggle("profile-active", element.dataset.reveal === "profile");
+  };
+  const conceal = (element) => {
+    if (element !== revealedBy) return;
+    revealedBy = undefined;
+    skills?.classList.remove("is-revealing", "profile-active", "project-active");
+    if (visual) visual.style.clipPath = bloomOrigin;
+  };
+
+  // Elements marked data-reveal-on-text reveal only while the pointer is on their glyphs (each line from its first to its last character), not anywhere in their box.
+  const isOnText = (element, x, y, pad = 2) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const lines = [];
+    for (const rect of range.getClientRects()) {
+      if (!rect.width) continue;
+      const line = lines.find((l) => Math.abs((l.top + l.bottom) / 2 - (rect.top + rect.bottom) / 2) < rect.height / 2);
+      if (line) Object.assign(line, { left: Math.min(line.left, rect.left), right: Math.max(line.right, rect.right), top: Math.min(line.top, rect.top), bottom: Math.max(line.bottom, rect.bottom) });
+      else lines.push({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom });
+    }
+    return lines.some((l) => x >= l.left - pad && x <= l.right + pad && y >= l.top - pad && y <= l.bottom + pad);
+  };
+  const onTextElements = [];
+
   document.querySelectorAll("[data-reveal]").forEach((element) => {
-    element.addEventListener("mouseenter", () => {
-      if (!skills || !visual) return;
-      const points = Array.from({ length: 18 }, (_, index) => {
-        const angle = index / 18 * Math.PI * 2;
-        const radius = 112 + (Math.random() - .5) * 20;
-        return `${50 + Math.cos(angle) * radius}% ${50 + Math.sin(angle) * radius}%`;
-      });
-      visual.classList.add("is-resetting");
-      visual.style.clipPath = bloomOrigin;
-      void visual.offsetWidth;
-      if (visualImage) {
-        visualImage.src = element.dataset.preview || defaultVisualImage;
-        visualImage.alt = element.dataset.previewAlt || "Shafwan Ilham Dzaky";
-      }
-      const flow = element.dataset.flow?.split("|");
-      if (flow) projectFlow?.querySelectorAll("span").forEach((node, index) => { node.textContent = flow[index] || ""; });
-      skills.classList.add("is-revealing");
-      skills.classList.toggle("project-active", Boolean(flow));
-      visual.classList.remove("is-resetting");
-      visual.style.clipPath = `polygon(${points.join(", ")})`;
-      skills.classList.toggle("profile-active", element.dataset.reveal === "profile");
-    });
-    element.addEventListener("mouseleave", () => {
-      skills?.classList.remove("is-revealing", "profile-active", "project-active");
-      if (visual) visual.style.clipPath = bloomOrigin;
-    });
+    if (element.hasAttribute("data-reveal-on-text")) return void onTextElements.push({ element, isActive: false });
+    element.addEventListener("mouseenter", () => reveal(element));
+    element.addEventListener("mouseleave", () => conceal(element));
   });
+
+  if (onTextElements.length) {
+    const hand = { x: -1, y: -1 };
+    let frame;
+    const check = () => {
+      frame = undefined;
+      for (const entry of onTextElements) {
+        const isOn = hand.x >= 0 && isOnText(entry.element, hand.x, hand.y);
+        if (isOn === entry.isActive) continue;
+        entry.isActive = isOn;
+        isOn ? reveal(entry.element) : conceal(entry.element);
+      }
+    };
+    const schedule = () => { frame ??= requestAnimationFrame(check); };
+    addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch") return;
+      hand.x = event.clientX;
+      hand.y = event.clientY;
+      schedule();
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { hand.x = hand.y = -1; schedule(); });
+    addEventListener("scroll", schedule, { passive: true });
+  }
 
   document.querySelectorAll("[data-tab]").forEach((button) => {
     button.addEventListener("click", () => {
