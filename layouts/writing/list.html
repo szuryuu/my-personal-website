@@ -1,0 +1,37 @@
+{{ define "main" }}
+{{ $posts := .Pages.ByDate.Reverse }}
+{{ $topics := slice "IncidentFox" "Security" }}
+{{ partial "instruments.html" . }}
+<main class="credentials-page writing-page" data-writing>
+  <div class="credentials-bar">
+    <a class="back-link" href="{{ "/" | relURL }}">&larr; Back to portfolio</a>
+    <span class="sound"><span class="tag">A.</span><button class="sound-toggle" type="button" aria-pressed="true">Sound on</button></span>
+  </div>
+  <header class="credentials-header">
+    <span class="tag">W.</span>
+    <h1>Writing ({{ len $posts }})</h1>
+    <p>Notes from building and breaking systems: incident investigations, setup guides, and lab write-ups.</p>
+    <div class="certification-filters" aria-label="Filter writing by topic">
+      <button type="button" class="is-active" aria-pressed="true" data-topic-filter="All">All ({{ len $posts }})</button>
+      {{- range $topic := $topics }}{{ $count := 0 }}{{ range $posts }}{{ if eq (partial "writing-topic.html" .) $topic }}{{ $count = add $count 1 }}{{ end }}{{ end }}
+      <button type="button" aria-pressed="false" data-topic-filter="{{ $topic }}">{{ $topic }} ({{ $count }})</button>
+      {{- end }}
+    </div>
+    <p class="certification-readout">Showing <span data-writing-shown>{{ len $posts }}</span>/{{ len $posts }}</p>
+  </header>
+
+  <ol class="certification-list writing-list">
+    {{ range $i, $post := $posts }}
+    <li class="certification-item article-item" data-article data-topic="{{ partial "writing-topic.html" $post }}">
+      <span class="certification-number">{{ printf "%02d." (add $i 1) }}</span>
+      <div class="certification-body">
+        <a class="certification-title article-title" href="{{ $post.RelPermalink }}">{{ $post.Title }}</a>
+        <div class="field"><span>Info.</span><span>{{ $post.Description }}</span></div>
+        <div class="field"><span>Date.</span><span>{{ $post.Date.Format "2 Jan 2006" }} · {{ $post.ReadingTime }} min read</span></div>
+        <div class="field"><span>Tags.</span><span>{{ delimit $post.Params.tags " · " }}</span></div>
+      </div>
+    </li>
+    {{ end }}
+  </ol>
+</main>
+{{ end }}

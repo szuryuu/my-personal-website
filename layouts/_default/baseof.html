@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ .Site.Params.description }}">
+    <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
     <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
     <link rel="icon" type="image/x-icon" href="{{ "favicon.ico" | relURL }}">
     <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
@@ -11,7 +11,8 @@
   </head>
   <body>
     {{ block "main" . }}{{ end }}
+    {{ if eq .Section "writing" }}{{ with resources.Get "js/writing.js" }}{{ $script := . | minify | fingerprint }}<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>{{ end }}{{ end }}
     {{ with resources.Get "js/site.js" }}{{ $script := . | minify | fingerprint }}<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>{{ end }}
-    {{ if or .IsHome (eq .Section "certifications") }}{{ with resources.Get "js/instrument.js" }}{{ $script := . | minify | fingerprint }}<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>{{ end }}{{ end }}
+    {{ if or .IsHome (eq .Section "certifications") (eq .Section "writing") }}{{ with resources.Get "js/instrument.js" }}{{ $script := . | minify | fingerprint }}<script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>{{ end }}{{ end }}
   </body>
 </html>

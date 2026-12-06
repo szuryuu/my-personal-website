@@ -1,0 +1,2 @@
+{{- /* Code stays monochrome, like the rest of the site; the language shows as a label. */ -}}
+<pre{{ with .Type }} data-lang="{{ . }}"{{ end }}><code>{{ .Inner }}</code></pre>

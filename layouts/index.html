@@ -23,6 +23,7 @@
           </div>
         </div>
         <a class="credentials-link" href="{{ "certifications/" | relURL }}"><span class="tag">C.</span>Credentials ({{ len $portfolio.certifications }}) &rarr;</a>
+        <a class="credentials-link writing-link" href="{{ "writing/" | relURL }}"><span class="tag">W.</span>Writing ({{ len (where site.RegularPages "Section" "writing") }}) &rarr;</a>
       </section>
     </div>
 
