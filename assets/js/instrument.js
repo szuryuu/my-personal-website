@@ -85,15 +85,21 @@ window.siteSound = (() => {
     } else graph?.context.suspend();
   }
 
+  /** Until the first click or key press lets the browser start audio, "on" says it is waiting for one. */
   function render() {
     if (!toggle) return;
+    const isRunning = graph?.context.state === "running";
     toggle.setAttribute("aria-pressed", String(isOn));
-    toggle.textContent = isOn ? "Sound on" : "Sound off";
+    toggle.textContent = !isOn ? "Sound off" : isRunning ? "Sound on" : "Sound on · click to start";
   }
 
   function unlock() {
     if (!isOn || typeof AudioContext === "undefined") return;
-    graph ??= createGraph();
+    if (!graph) {
+      graph = createGraph();
+      graph.context.addEventListener("statechange", render);
+    }
+    render();
     if (graph.context.state === "running") return;
     isUnlocking = true;
     graph.context.resume().finally(() => {
