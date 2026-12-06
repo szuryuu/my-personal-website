@@ -242,3 +242,15 @@ a { color: inherit; }
   .article-num { display: block; margin-bottom: 6px; }
   .reading-readout { right: 12px; bottom: 12px; }
 }
+
+/* Desktop: the photo's panel reserves the photo's full size while the column has room, and gives way, down to the skills'
+   own height, when it does not; the photo scales with the panel, so it never spills over the links above or below it. */
+@media (min-width: 901px) {
+  .col-sticky-top, .col-sticky-bottom { flex-shrink: 0; }
+  .col-sticky-top { margin-bottom: 16px; }
+  .col-sticky-bottom { margin-top: 16px; }
+  .skills { --visual: clamp(160px, 18vw, 220px); flex: 0 1 var(--visual); height: auto; min-height: 132px; }
+  .skills-content { top: calc(50% - 66px); }
+  .interactive-visual { height: 100%; }
+  .interactive-visual img { width: auto; height: min(var(--visual), 100%); aspect-ratio: 1; }
+}
