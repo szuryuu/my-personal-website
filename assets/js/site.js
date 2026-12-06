@@ -120,11 +120,44 @@
   let group = "All";
   let year = "All";
   const cards = [...certPage.querySelectorAll("[data-certification]")];
+  const shownCount = certPage.querySelector("[data-cert-shown]");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const matches = (card, g, y) => (g === "All" || card.dataset.group === g) && (y === "All" || card.dataset.year === y);
+  // Counts the numeral from what it shows to `value` over 300ms, easing out; it reads as ink while it moves.
+  const countTo = (node, value) => {
+    if (!node) return;
+    const from = Number(node.textContent) || 0;
+    const format = (n) => String(n);
+    node.dataset.value = String(value);
+    if (from === value || reducedMotion.matches) return void (node.textContent = format(value));
+    node.classList.add("is-counting");
+    const started = performance.now();
+    const tick = (now) => {
+      if (node.dataset.value !== String(value)) return;
+      const t = Math.min(1, (now - started) / 300);
+      node.textContent = format(Math.round(from + (value - from) * (1 - (1 - t) ** 3)));
+      if (t < 1) requestAnimationFrame(tick);
+      else node.classList.remove("is-counting");
+    };
+    requestAnimationFrame(tick);
+  };
+  // Every count is live: a specialty's count is how many match it within the chosen year, and the reverse,
+  // so no filter promises certificates that will not show. A filter that would show none is disabled.
   const updateCertificates = () => {
+    let shown = 0;
     cards.forEach((card) => {
-      const visible = (group === "All" || card.dataset.group === group) && (year === "All" || card.dataset.year === year);
+      const visible = matches(card, group, year);
       card.classList.toggle("is-filtered-out", !visible);
+      shown += visible;
     });
+    certPage.querySelectorAll("[data-cert-group], [data-cert-year]").forEach((button) => {
+      const isGroup = button.dataset.certGroup !== undefined;
+      const value = isGroup ? button.dataset.certGroup : button.dataset.certYear;
+      const count = cards.filter((card) => (isGroup ? matches(card, value, year) : matches(card, group, value))).length;
+      countTo(button.querySelector(".filter-count"), count);
+      button.disabled = count === 0 && button.getAttribute("aria-pressed") !== "true";
+    });
+    countTo(shownCount, shown);
   };
   certPage.querySelectorAll("[data-cert-group], [data-cert-year]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -138,6 +171,7 @@
       updateCertificates();
     });
   });
+  updateCertificates();
 
   const preview = document.createElement("div");
   preview.className = "cert-preview";
