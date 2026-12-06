@@ -232,6 +232,9 @@ window.siteSound = (() => {
       if (!isShown(link)) continue;
       const href = link.getAttribute("href");
       const text = link.matches(".work-title") ? "open <b>repo ↗</b>"
+        : link.matches(".back-link") ? "back to <b>portfolio</b>"
+        : link.closest(".certification-body") && /\.pdf$/i.test(href) ? "open <b>PDF ↗</b>"
+        : link.closest(".certification-body") ? "verify <b>credential ↗</b>"
         : link.matches(".tl-title") ? "open <b>site ↗</b>"
         : href.startsWith("mailto:") ? "send <b>email</b>"
         : link.matches(".credentials-link") ? "view <b>credentials</b>"
@@ -239,13 +242,19 @@ window.siteSound = (() => {
       add(textRects(link), text, link.matches(".work-title, .tl-title"), link.parentElement);
     }
     for (const button of document.querySelectorAll("button")) {
-      if (!isShown(button)) continue;
+      if (!isShown(button) || button.disabled) continue;
+      if (button.matches("[data-cert-group], [data-cert-year]")) {
+        const name = (button.dataset.certGroup ?? button.dataset.certYear).toLowerCase();
+        add(textRects(button), button.getAttribute("aria-pressed") === "true" ? "current <b>filter</b>" : `filter <b>${name}</b>`, false, button.parentElement);
+        continue;
+      }
       const text = button.matches(".sound-toggle")
         ? `${button.getAttribute("aria-pressed") === "true" ? "mute" : "unmute"} <b>sound</b>`
         : button.getAttribute("aria-selected") === "true" ? "current <b>tab</b>" : `show <b>${button.textContent.replace(/\s*\(.*\)/, "").toLowerCase()}</b>`;
       add(textRects(button), text, false, button.parentElement);
     }
     for (const element of document.querySelectorAll(".name-line, .bio [data-reveal]")) add(textRects(element), "hover <b>profile</b>", true, element.closest("p, .name-line"));
+    for (const title of document.querySelectorAll(".certification-item:not(.is-filtered-out) .certification-title")) add(textRects(title), "hover <b>certificate</b>", true, title.parentElement);
     if (!document.querySelector(".skills")?.classList.contains("is-revealing")) {
       for (const dd of document.querySelectorAll(".skills-list dd")) {
         const node = dd.firstChild;
@@ -417,6 +426,7 @@ window.siteSound = (() => {
   }
 })();
 (() => {
+  /** Links from a hovered skill to each mention of it in the work list, like attention links in Spaceship. */
   /** Other names a skill goes by in the work list. */
   const ALIASES = { Kubernetes: ["Kubernetes", "AKS"], "GitHub Actions": ["GitHub Actions"], "CI/CD": ["CI/CD"] };
   const HIT_PAD_PX = 2;
@@ -425,13 +435,16 @@ window.siteSound = (() => {
   const PAD_PX = 3;
   const ARM_PX = 5;
   const SERIF_PX = 2.5;
+  /** At most this many pips sound for one skill. */
+  const MAX_PIPS = 8;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const layer = document.querySelector(".link-marks");
+  if (!layer) return;
+  const canHighlight = typeof Highlight !== "undefined" && "highlights" in CSS;
+  const sources = skillsOf(document.querySelectorAll(".skills-list dd"));
+  const hand = { x: -1, y: -1 };
   let shownWords = 0;
   let growTimer;
-  const layer = document.querySelector(".link-marks");
-  const canHighlight = typeof Highlight !== "undefined" && "highlights" in CSS;
-  const skills = skillsOf(document.querySelectorAll(".skills-list dd"));
-  const hand = { x: -1, y: -1 };
   let current;
   let frame;
 
@@ -447,22 +460,21 @@ window.siteSound = (() => {
   });
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", schedule);
-  document.querySelectorAll("[data-tab]").forEach((tab) => tab.addEventListener("click", () => requestAnimationFrame(schedule)));
+  addEventListener("click", () => requestAnimationFrame(() => {
+    // A click can change what a skill points at (a tab): draw it afresh.
+    current = undefined;
+    schedule();
+  }));
 
   function schedule() {
     frame ??= requestAnimationFrame(() => {
       frame = undefined;
-      const hit = isSkillsShown() ? skills.find(({ range }) => isOn(range)) : undefined;
+      const hit = sources.find((source) => source.isAvailable() && isOn(source.range));
       const isNew = hit !== current;
       current = hit;
       if (isNew) grow();
       else draw(false);
     });
-  }
-
-  /** The skills list hides while a project's image or flow is shown in its place. */
-  function isSkillsShown() {
-    return !document.querySelector(".skills")?.classList.contains("is-revealing");
   }
 
   function draw(isNew) {
@@ -471,43 +483,43 @@ window.siteSound = (() => {
       if (canHighlight) ["link-source", "link-target"].forEach((name) => CSS.highlights.delete(name));
       return;
     }
-    const targets = occurrencesOf(current.names);
-    const selected = document.createRange();
-    selected.setStart(current.node, current.start);
-    selected.setEnd(current.node, current.wordEnds[shownWords - 1]);
+    const targets = current.targets();
+    const selected = selectionOf(current);
     if (canHighlight) {
       CSS.highlights.set("link-source", new Highlight(selected));
       CSS.highlights.set("link-target", new Highlight(...targets));
     }
     const source = boxOf(selected);
     const isGrowing = shownWords < current.wordEnds.length;
-    const rows = new Set(targets.map((range) => range.startContainer.parentElement.closest(".work-item")));
-    const total = document.querySelectorAll("#work-panel .work-item").length;
     const ends = targets.map(boxOf).filter((box) => box.width > 0);
     const from = { x: source.right, y: source.bottom };
-    // The count sits after the last skill in the row, out of the links' way.
-    const rowEnd = document.createRange();
-    rowEnd.selectNodeContents(current.range.startContainer);
-    const rowText = [...rowEnd.getClientRects()].at(-1) ?? source;
+    const count = current.count?.();
     layer.classList.toggle("is-new", isNew);
     layer.innerHTML =
       `<path class="frame" d="${cornersOf(source)}" />` +
       `<path class="frame" d="${iBeam(source.left, source.top, source.bottom)}" />` +
       `<path class="frame${isGrowing ? "" : " caret"}" d="${iBeam(source.right, source.top, source.bottom)}" />` +
       ends.map((box) => `<path class="link" pathLength="1" d="M${from.x},${from.y}L${box.left},${box.bottom}" />`).join("") +
-      `<text class="count" x="${rowText.right + 12}" y="${rowText.bottom - 3}">${rows.size}/${total}</text>`;
+      (count ? `<text class="count" x="${count.x}" y="${count.y}">${count.text}</text>` : "");
   }
 
-  /** Like the hover selection: the skill is selected word by word, then framed, its end caret blinking. */
+  /** The source's words selected so far, from its first. */
+  function selectionOf(source) {
+    const range = document.createRange();
+    range.setStart(source.node, source.start);
+    range.setEnd(source.node, source.wordEnds[Math.max(0, shownWords - 1)]);
+    return range;
+  }
+
+  /** Like the hover selection: the source is selected word by word, then framed, its end caret blinking. */
   function grow() {
     clearTimeout(growTimer);
     if (!current) return draw(false);
     shownWords = reducedMotion.matches ? current.wordEnds.length : 1;
     draw(true);
     const box = current.range.getBoundingClientRect();
-    const projects = new Set(occurrencesOf(current.names).map((range) => range.startContainer.parentElement.closest(".work-item")));
     window.siteSound?.word(box.left);
-    window.siteSound?.links(box.right, projects.size);
+    window.siteSound?.links(box.right, Math.min(MAX_PIPS, current.soundCount()));
     const step = () => {
       if (!current || shownWords >= current.wordEnds.length) return;
       shownWords++;
@@ -529,6 +541,38 @@ window.siteSound = (() => {
     return `M${x - SERIF_PX},${top}H${x + SERIF_PX}M${x},${top}V${bottom}M${x - SERIF_PX},${bottom}H${x + SERIF_PX}`;
   }
 
+  /** One source per skill in the lists, split on the middots between them; each links to its mentions in the work list. */
+  function skillsOf(lists) {
+    return [...lists].flatMap((dd) => {
+      const node = dd.firstChild;
+      if (!node || node.nodeType !== Node.TEXT_NODE) return [];
+      return [...node.data.matchAll(/[^·]+/g)].flatMap((match) => {
+        const name = match[0].trim();
+        if (!name) return [];
+        const start = match.index + match[0].indexOf(name);
+        const range = rangeOf(node, start, start + name.length);
+        const names = ALIASES[name] ?? [name];
+        const projectsOf = () => new Set(occurrencesOf(names).map((target) => target.startContainer.parentElement.closest(".work-item")));
+        return [{
+          range,
+          node,
+          start,
+          wordEnds: wordEndsOf(name, start),
+          // The skills list hides while a project's image or flow is shown in its place.
+          isAvailable: () => !document.querySelector(".skills")?.classList.contains("is-revealing"),
+          targets: () => occurrencesOf(names),
+          soundCount: () => projectsOf().size,
+          // The count sits after the last skill in the row, out of the links' way.
+          count: () => {
+            const rowText = [...rangeOf(node, 0, node.length).getClientRects()].at(-1) ?? range.getBoundingClientRect();
+            const total = document.querySelectorAll("#work-panel .work-item").length;
+            return { text: `${projectsOf().size}/${total}`, x: rowText.right + 12, y: rowText.bottom - 3 };
+          },
+        }];
+      });
+    });
+  }
+
   /** Every mention of the skill in the visible work list: titles, descriptions and stacks. */
   function occurrencesOf(names) {
     const panel = document.querySelector("#work-panel");
@@ -539,32 +583,21 @@ window.siteSound = (() => {
     });
     const ranges = [];
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      for (const match of node.data.matchAll(pattern)) {
-        const range = document.createRange();
-        range.setStart(node, match.index);
-        range.setEnd(node, match.index + match[0].length);
-        ranges.push(range);
-      }
+      for (const match of node.data.matchAll(pattern)) ranges.push(rangeOf(node, match.index, match.index + match[0].length));
     }
     return ranges;
   }
 
-  /** One range per skill in the lists, split on the middots between them. */
-  function skillsOf(lists) {
-    return [...lists].flatMap((dd) => {
-      const node = dd.firstChild;
-      if (!node || node.nodeType !== Node.TEXT_NODE) return [];
-      return [...node.data.matchAll(/[^·]+/g)].flatMap((match) => {
-        const name = match[0].trim();
-        if (!name) return [];
-        const start = match.index + match[0].indexOf(name);
-        const range = document.createRange();
-        range.setStart(node, start);
-        range.setEnd(node, start + name.length);
-        const wordEnds = [...name.matchAll(/\S+/g)].map((word) => start + word.index + word[0].length);
-        return [{ range, node, start, wordEnds, names: ALIASES[name] ?? [name] }];
-      });
-    });
+  function rangeOf(node, start, end) {
+    const range = document.createRange();
+    range.setStart(node, start);
+    range.setEnd(node, end);
+    return range;
+  }
+
+  /** Where each word of `text` ends, counted from `start` in its text node. */
+  function wordEndsOf(text, start) {
+    return [...text.matchAll(/\S+/g)].map((word) => start + word.index + word[0].length);
   }
 
   function isOn(range) {
@@ -598,7 +631,7 @@ window.siteSound = (() => {
 
   /** How far outside the glyphs still counts as on the text. */
   const HIT_PAD_PX = 2;
-  const targets = [...document.querySelectorAll("[data-reveal]")].map((element) => wordsOf(textOf(element))).filter((list) => list.length);
+  const targets = [...document.querySelectorAll("[data-reveal], [data-certification]")].map((element) => wordsOf(textOf(element))).filter((list) => list.length);
   const hand = { x: -1, y: -1 };
   let current;
   let frame;
@@ -670,9 +703,9 @@ window.siteSound = (() => {
     draw();
   }
 
-  /** The words to select: a row's title, the name in the name line, or the hovered text itself. */
+  /** The words to select: a row's or a certificate's title, the name in the name line, or the hovered text itself. */
   function textOf(element) {
-    return element.querySelector(".work-title, .tl-title") ?? (element.classList.contains("name-line") ? element.querySelector(".mono:last-of-type") : element);
+    return element.querySelector(".work-title, .tl-title, .certification-title") ?? (element.classList.contains("name-line") ? element.querySelector(".mono:last-of-type") : element);
   }
 
   /** A range per word of the element's own text, leaving out the external-link arrow. */

@@ -1,21 +1,30 @@
 {{ define "main" }}
 {{ $certifications := site.Data.portfolio.certifications }}
 {{ $groups := slice "Cloud" "DevOps" "Backend" "Network & Security" }}
+<svg class="guide-marks" aria-hidden="true"></svg>
+<span class="guide-label" aria-hidden="true"></span>
+<svg class="link-marks" aria-hidden="true"></svg>
+<svg class="select-marks" aria-hidden="true"></svg>
+<div class="crosshair" aria-hidden="true"><i class="crosshair-v"></i><i class="crosshair-h"></i></div>
 <main class="credentials-page" data-certifications>
-  <a class="back-link" href="{{ "/" | relURL }}">&larr; Back to portfolio</a>
+  <div class="credentials-bar">
+    <a class="back-link" href="{{ "/" | relURL }}">&larr; Back to portfolio</a>
+    <span class="sound"><span class="tag">A.</span><button class="sound-toggle" type="button" aria-pressed="true">Sound on</button></span>
+  </div>
   <header class="credentials-header">
     <span class="tag">C.</span>
     <h1>Certifications ({{ len $certifications }})</h1>
     <p>Verified learning and professional credentials. Hover an entry to reveal its supporting image.</p>
     <div class="certification-filters" aria-label="Filter certifications by specialty">
-      <button type="button" class="is-active" aria-pressed="true" data-cert-group="All">All ({{ len $certifications }})</button>
-      {{ range $group := $groups }}{{ $matches := where $certifications "group" $group }}<button type="button" aria-pressed="false" data-cert-group="{{ $group }}">{{ $group }} ({{ len $matches }})</button>{{ end }}
+      <button type="button" class="is-active" aria-pressed="true" data-cert-group="All">All (<span class="filter-count">{{ len $certifications }}</span>)</button>
+      {{ range $group := $groups }}{{ $matches := where $certifications "group" $group }}<button type="button" aria-pressed="false" data-cert-group="{{ $group }}">{{ $group }} (<span class="filter-count">{{ len $matches }}</span>)</button>{{ end }}
     </div>
     <div class="certification-filters certification-years" aria-label="Filter certifications by year">
       <span>Year.</span>
-      <button type="button" class="is-active" aria-pressed="true" data-cert-year="All">All ({{ len $certifications }})</button>
-      {{ range $year := slice "2026" "2025" }}{{ $matches := where $certifications "issued" "like" $year }}<button type="button" aria-pressed="false" data-cert-year="{{ $year }}">{{ $year }} ({{ len $matches }})</button>{{ end }}
+      <button type="button" class="is-active" aria-pressed="true" data-cert-year="All">All (<span class="filter-count">{{ len $certifications }}</span>)</button>
+      {{ range $year := slice "2026" "2025" }}{{ $matches := where $certifications "issued" "like" $year }}<button type="button" aria-pressed="false" data-cert-year="{{ $year }}">{{ $year }} (<span class="filter-count">{{ len $matches }}</span>)</button>{{ end }}
     </div>
+    <p class="certification-readout">Showing <span data-cert-shown>{{ len $certifications }}</span>/{{ len $certifications }}</p>
   </header>
 
   <ol class="certification-list">
