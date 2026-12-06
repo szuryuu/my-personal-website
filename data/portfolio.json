@@ -51,13 +51,6 @@
   ],
   "timeline": [
     {
-      "title": "Universitas Pembangunan Nasional \"Veteran\" Yogyakarta",
-      "url": "https://www.upnyk.ac.id/",
-      "image": "/images/timeline/upn.jpg",
-      "imageAlt": "Universitas Pembangunan Nasional Veteran Yogyakarta logo",
-      "roles": [{"title": "Informatics Student", "date": "2026 - Present", "description": "Studying Informatics."}]
-    },
-    {
       "title": "External Code Reviewer",
       "image": "/images/timeline/dicoding.jpg",
       "imageAlt": "Dicoding",
