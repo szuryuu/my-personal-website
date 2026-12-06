@@ -1,0 +1,37 @@
+{{ define "main" }}
+{{- /* Each `##` heading opens a numbered section, like the work list; the Contents list links to them. */ -}}
+{{ $content := replaceRE `<hr\s*/?>\n?` "" .Content }}
+{{ $headings := findRESubmatch `<h2 id="([^"]+)">(.*?)</h2>` $content }}
+{{ $parts := split $content "<h2 id=" }}
+{{ $posts := .CurrentSection.Pages.ByDate.Reverse }}
+{{ $older := "" }}{{ range $i, $p := $posts }}{{ if and (eq $p $) (lt (add $i 1) (len $posts)) }}{{ $older = index $posts (add $i 1) }}{{ end }}{{ end }}
+{{ partial "instruments.html" . }}
+<main class="credentials-page article-page" data-article-page>
+  <div class="credentials-bar">
+    <a class="back-link" href="{{ .CurrentSection.RelPermalink }}" data-back="writing">&larr; Back to writing</a>
+    <span class="sound"><span class="tag">A.</span><button class="sound-toggle" type="button" aria-pressed="true">Sound on</button></span>
+  </div>
+  <header class="credentials-header article-header">
+    <span class="tag">W.</span>
+    <h1>{{ .Title }}</h1>
+    <p>{{ .Description }}</p>
+    <div class="article-meta">
+      <div class="field"><span>Date.</span><span>{{ .Date.Format "2 Jan 2006" }}</span></div>
+      <div class="field"><span>Read.</span><span>{{ .ReadingTime }} min</span></div>
+      <div class="field"><span>Tags.</span><span>{{ delimit .Params.tags " · " }}</span></div>
+      {{ with $headings }}<div class="field article-toc"><span>Contents.</span><ol>{{ range . }}<li><a href="#{{ index . 1 }}">{{ index . 2 | safeHTML }}</a></li>{{ end }}</ol></div>{{ end }}
+    </div>
+  </header>
+  <article class="article-body">
+    {{ with index $parts 0 }}{{ if trim . " \n" }}<div class="article-intro">{{ . | safeHTML }}</div>{{ end }}{{ end }}
+    {{ range $i, $part := after 1 $parts }}
+    <section class="article-section">
+      <span class="article-num">{{ printf "%02d." (add $i 1) }}</span>
+      <div class="article-section-body">{{ printf "<h2 id=%s" $part | safeHTML }}</div>
+    </section>
+    {{ end }}
+  </article>
+  {{ with $older }}<nav class="article-next"><span class="field-label">Next.</span><a class="article-title" href="{{ .RelPermalink }}">{{ .Title }}</a></nav>{{ end }}
+</main>
+<div class="reading-readout" aria-hidden="true">§ <b data-reading-section>01</b>/<span data-reading-total>01</span> · <b data-reading-percent>0</b>%</div>
+{{ end }}

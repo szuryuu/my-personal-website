@@ -19,13 +19,14 @@ window.siteSound = (() => {
   let isUnlocking = false;
   /** The link or button the pointer went down on, so lifting it there sounds the release. */
   let pressed;
-  const toggle = document.querySelector(".sound-toggle");
+  /** Every sound toggle on the page; all show the same state. */
+  const toggles = [...document.querySelectorAll(".sound-toggle")];
 
   for (const type of ["pointerdown", "keydown"]) addEventListener(type, unlock, { capture: true });
   addEventListener("pointerdown", (event) => {
     if (event.pointerType === "touch" && !isOn) return;
     const target = event.target instanceof Element ? event.target.closest("a[href], button") : null;
-    if (!target || target === toggle) return;
+    if (!target || toggles.includes(target)) return;
     pressed = target;
     if (target.matches("[data-tab]")) tab(event.clientX);
     else press(event.clientX);
@@ -35,7 +36,7 @@ window.siteSound = (() => {
     if (pressed && target === pressed) release(event.clientX);
     pressed = undefined;
   });
-  toggle?.addEventListener("click", (event) => setOn(!isOn, event.clientX));
+  for (const toggle of toggles) toggle.addEventListener("click", (event) => setOn(!isOn, event.clientX));
   render();
 
   return { near, word, links, isOn: () => isOn };
@@ -87,10 +88,11 @@ window.siteSound = (() => {
 
   /** Until the first click or key press lets the browser start audio, "on" says it is waiting for one. */
   function render() {
-    if (!toggle) return;
     const isRunning = graph?.context.state === "running";
-    toggle.setAttribute("aria-pressed", String(isOn));
-    toggle.textContent = !isOn ? "Sound off" : isRunning ? "Sound on" : "Sound on · click to start";
+    for (const toggle of toggles) {
+      toggle.setAttribute("aria-pressed", String(isOn));
+      toggle.textContent = !isOn ? "Sound off" : isRunning ? "Sound on" : "Sound on · click to start";
+    }
   }
 
   function unlock() {
@@ -257,14 +259,17 @@ window.siteSound = (() => {
       if (!isShown(link)) continue;
       const href = link.getAttribute("href");
       const text = link.matches(".work-title") ? "open <b>repo ↗</b>"
-        : link.matches(".back-link") ? "back to <b>portfolio</b>"
+        : link.matches(".back-link") ? `back to <b>${link.dataset.back ?? "portfolio"}</b>`
+        : link.matches(".article-title") ? "read <b>article</b>"
+        : link.matches(".writing-link") ? "read <b>writing</b>"
+        : link.closest(".article-toc") ? "jump to <b>section</b>"
         : link.closest(".certification-body") && /\.pdf$/i.test(href) ? "open <b>PDF ↗</b>"
         : link.closest(".certification-body") ? "verify <b>credential ↗</b>"
         : link.matches(".tl-title") ? "open <b>site ↗</b>"
         : href.startsWith("mailto:") ? "send <b>email</b>"
         : link.matches(".credentials-link") ? "view <b>credentials</b>"
         : `open <b>${new URL(link.href).hostname.replace(/^www\./, "")} ↗</b>`;
-      add(textRects(link), text, link.matches(".work-title, .tl-title"), link.parentElement);
+      add(textRects(link), text, link.matches(".work-title, .tl-title, .article-title"), link.parentElement);
     }
     for (const button of document.querySelectorAll("button")) {
       if (!isShown(button) || button.disabled) continue;
@@ -656,7 +661,7 @@ window.siteSound = (() => {
 
   /** How far outside the glyphs still counts as on the text. */
   const HIT_PAD_PX = 2;
-  const targets = [...document.querySelectorAll("[data-reveal], [data-certification]")].map((element) => wordsOf(textOf(element))).filter((list) => list.length);
+  const targets = [...document.querySelectorAll("[data-reveal], [data-certification], [data-article]")].map((element) => wordsOf(textOf(element))).filter((list) => list.length);
   const hand = { x: -1, y: -1 };
   let current;
   let frame;
@@ -730,7 +735,7 @@ window.siteSound = (() => {
 
   /** The words to select: a row's or a certificate's title, the name in the name line, or the hovered text itself. */
   function textOf(element) {
-    return element.querySelector(".work-title, .tl-title, .certification-title") ?? (element.classList.contains("name-line") ? element.querySelector(".mono:last-of-type") : element);
+    return element.querySelector(".work-title, .tl-title, .certification-title, .article-title") ?? (element.classList.contains("name-line") ? element.querySelector(".mono:last-of-type") : element);
   }
 
   /** A range per word of the element's own text, leaving out the external-link arrow. */

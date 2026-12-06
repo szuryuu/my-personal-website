@@ -1,0 +1,3 @@
+{{- /* A post's topic for the list filter: IncidentFox, Security, or Other. */ -}}
+{{- $tags := .Params.tags | default slice -}}
+{{- if in $tags "IncidentFox" -}}IncidentFox{{- else if or (in $tags "Security") (in $tags "Cybersecurity") -}}Security{{- else -}}Other{{- end -}}

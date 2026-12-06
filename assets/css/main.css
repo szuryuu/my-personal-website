@@ -195,3 +195,50 @@ a { color: inherit; }
 .certification-readout [data-cert-shown] { color: var(--ink); }
 .filter-count.is-counting, [data-cert-shown].is-counting { color: #000; }
 .certification-filters button:disabled { opacity: .4; cursor: default; text-decoration: none; }
+
+/* Writing: a link under Credentials, a list like the credentials page, and articles in numbered sections. */
+.writing-link { margin-top: 6px; }
+.article-title { color: var(--ink); text-decoration: none; text-underline-offset: 3px; cursor: pointer; }
+.article-title:hover { text-decoration: underline; }
+.article-header h1 { font-size: 18px; line-height: 1.45; color: var(--ink); }
+.article-meta { margin-top: 12px; }
+.article-toc ol { margin: 0; padding: 0; list-style: none; counter-reset: section; }
+.article-toc li { counter-increment: section; }
+.article-toc li::before { content: counter(section, decimal-leading-zero) ". "; color: var(--muted); }
+.article-toc a { color: var(--ink-2); text-decoration: none; }
+.article-toc a:hover { color: var(--ink); text-decoration: underline; }
+
+/* The body reads at the size of the bio; sections are numbered in the gutter like the work list. */
+.article-intro, .article-section-body { color: var(--ink-2); font-size: var(--text-body); line-height: 1.75; letter-spacing: var(--tracking-body); }
+.article-intro { padding: 28px 0 0 48px; }
+.article-section { display: flex; gap: 20px; padding: 28px 0; border-bottom: 1px solid var(--hairline); }
+.article-num { flex: 0 0 28px; padding-top: 3px; color: var(--muted); font-size: var(--text-meta); letter-spacing: var(--tracking-meta); }
+.article-section-body { flex: 1; min-width: 0; }
+.article-section-body h2 { margin: 0 0 12px; color: var(--ink); font-size: var(--text-body); font-weight: 400; }
+.article-section-body h3 { margin: 24px 0 8px; color: var(--ink); font-size: var(--text-meta); font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }
+.article-section-body p { margin: 0 0 1em; }
+.article-section-body ul, .article-section-body ol { margin: 0 0 1em; padding-left: 1.4em; }
+.article-section-body li { margin: 2px 0; }
+.article-section-body strong { color: var(--ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--hairline); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.article-section-body a { color: var(--ink); text-underline-offset: 3px; }
+.article-section-body code { padding: 1px 4px; background: #ecece6; font-size: 12.5px; }
+.article-section-body pre { position: relative; margin: 0 0 1.2em; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--hairline); background: #efefea; font-size: 12px; line-height: 1.6; }
+.article-section-body pre code { padding: 0; background: none; font-size: inherit; }
+.article-section-body pre[data-lang]::before { content: attr(data-lang); position: absolute; top: 4px; right: 8px; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.article-section-body table { display: block; max-width: 100%; margin: 0 0 1.2em; overflow-x: auto; border-collapse: collapse; font-size: var(--text-meta); line-height: var(--leading-meta); }
+.article-section-body th { color: var(--muted); font-weight: 400; text-align: left; }
+.article-section-body th, .article-section-body td { padding: 6px 16px 6px 0; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+.article-section-body img { display: block; max-width: 100%; height: auto; margin: 12px 0; border: 1px solid var(--hairline); }
+.article-section-body blockquote { margin: 0 0 1em; padding-left: 14px; border-left: 1px solid var(--ink); color: var(--muted); }
+.article-next { display: flex; gap: 12px; margin-top: 28px; font-size: var(--text-meta); letter-spacing: var(--tracking-meta); }
+.article-next .field-label { width: 76px; color: var(--muted); }
+
+/* Where the reader is: section and how far through, like a readout on the tray. */
+.reading-readout { position: fixed; right: 20px; bottom: 16px; z-index: 30; padding: 2px 6px; border: 1px solid var(--hairline); background: var(--canvas); color: var(--muted); font-size: 11px; letter-spacing: var(--tracking-meta); font-variant-numeric: tabular-nums; }
+.reading-readout b { color: var(--ink); font-weight: 400; }
+@media (max-width: 767px) {
+  .article-intro { padding-left: 0; }
+  .article-section { display: block; }
+  .article-num { display: block; margin-bottom: 6px; }
+  .reading-readout { right: 12px; bottom: 12px; }
+}
