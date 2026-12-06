@@ -7,7 +7,7 @@
 **Live portfolio:** [TODO: AWS Amplify URL]  
 **Source code:** https://github.com/szuryuu/my-personal-website
 
-This project is a Hugo portfolio for Shafwan Ilham Dzaky, an Informatics student and DevOps-focused engineer based in Yogyakarta, Indonesia. It presents the work, skills, career timeline, and certifications behind my interest in automated infrastructure, reliable delivery, and cloud-native systems.
+This project is a Hugo portfolio for Shafwan Ilham Dzaky, a DevOps-focused engineer based in Yogyakarta, Indonesia. It presents the work, skills, career timeline, and certifications behind my interest in automated infrastructure, reliable delivery, and cloud-native systems.
 
 The site keeps the experience deliberately lightweight: Hugo generates static HTML, CSS, JavaScript, and assets; visitors do not need an account, and the page works without a backend runtime.
 
