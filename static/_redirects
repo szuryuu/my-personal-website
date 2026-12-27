@@ -1,0 +1,7 @@
+/about / 301
+/about/* / 301
+/contact / 301
+/project / 301
+/project/* / 301
+/cv-2026.pdf / 302
+/writing/indicentfox-loki-integration /writing/incidentfox-loki-integration/ 301
