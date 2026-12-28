@@ -170,7 +170,7 @@ I still want the offline version, for pull requests that should not get AWS cred
 
 ## What comes next?
 
-Some of these problems were not surprises. Terraspin's known limitations already call out the false positives and the full port range. But I hadn't accounted for equivalent spellings like `{"AWS":"*"}` or `["*"]`; I found those while trying to break the scanner for this post.
+Some of these problems were not surprises. Terraspin's [known limitations](https://github.com/terraspin/terraspin/blob/v0.3.0/docs/aws-rules.md#known-limitations) already call out the false positives and the full port range. But I hadn't accounted for equivalent spellings like `{"AWS":"*"}` or `["*"]`; I found those while trying to break the scanner for this post.
 
 The fix isn't another pattern. The rule engine needs to understand port ranges and parse policy statements instead of searching their serialized text. Version 0.3.0 isn't built for that yet, and I'm sure there are edge cases I haven't found. If you discover another one, please [open an issue](https://github.com/terraspin/terraspin/issues) with the smallest Terraform plan that reproduces it.
 
