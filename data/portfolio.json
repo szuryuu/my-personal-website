@@ -1,6 +1,14 @@
 {
   "projects": [
     {
+      "title": "Terraspin",
+      "description": "Terraspin analyzes terraform show -json output to report risk scores and blast radius, evaluate 19 built-in AWS rules, and run as an MCP server.",
+      "tech": ["Go", "Terraform", "AWS", "MCP"],
+      "year": "2026",
+      "github": "https://github.com/terraspin/terraspin",
+      "flow": ["Plan", "Score", "Review"]
+    },
+    {
       "title": "CloudOps: Azure GitOps Platform",
       "description": "A production-grade GitOps monorepo deploying a Go/Nginx microservices architecture on a Terraform-provisioned Azure Kubernetes Service (AKS) cluster, featuring decoupled CI/CD and zero-credential security.",
       "tech": ["Azure", "AKS", "Terraform", "GitHub Actions", "Go (Gin)", "Nginx", "PostgreSQL", "Prometheus"],
