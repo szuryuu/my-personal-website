@@ -2,7 +2,6 @@
 title: "My Terraform Scanner Scored One Open Port 85 and All 65,536 Ports 25"
 description: "I tried to fool my own AWS security rules for Terraform plans. Moving a port range by one was enough. Here is what broke, and jq checks that do better."
 date: 2026-12-28
-draft: true
 tags: ["AWS", "Terraform", "Security", "IAM", "S3", "DevSecOps"]
 ---
 
